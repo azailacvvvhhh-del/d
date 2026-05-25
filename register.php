@@ -1,0 +1,39 @@
+<?php include 'db.php';
+$uid = $_SESSION['user']['id'];
+if (isset($_POST['rev'])) {
+    $aid = $_POST['aid']; $txt = $_POST['review'];
+    mysqli_query($db, "UPDATE applications SET review='$txt' WHERE id=$aid");
+}
+$apps = mysqli_query($db, "SELECT * FROM applications WHERE user_id=$uid");
+?>
+
+<!DOCTYPE html>
+<html>
+<head><link rel="stylesheet" href="style.css"></head>
+<body>
+     <header><h1>Портал «Конференции.РФ»</h1></header>
+     
+    <header><h2>Мои заявки: <?php echo $_SESSION['user']['fio']; ?></h2></header>
+    <div class="nav"><a href="add_app.php">Подать заявку</a> | <a href="index.php">Выход</a></div>
+    <div class="container" style="width: 800px;">
+        <table>
+            <tr><th>Помещение</th><th>Дата начала</th><th>Статус</th><th>Отзыв</th></tr>
+            <?php while($row = mysqli_fetch_assoc($apps)): ?>
+            <tr>
+                <td><?=$row['room_type']?></td>
+                <td><?=$row['start_date']?></td>
+                <td><b><?=$row['status']?></b></td>
+                <td>
+                    <form method="POST">
+                        <input type="hidden" name="aid" value="<?=$row['id']?>">
+                        <input name="review" value="<?=$row['review']?>" placeholder="Ваш отзыв">
+                        <button name="rev">Ок</button>
+                    </form>
+                </td>
+            </tr>
+            <?php endwhile; ?>
+        </table>
+    </div>
+    </form>
+</body>
+</html>

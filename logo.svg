@@ -1,0 +1,26 @@
+<?php
+session_start();  // <-- ДОБАВИТЬ В НАЧАЛО
+include 'db.php';
+
+if (isset($_POST['go'])) {
+    $l = $_POST['login']; 
+    $p = $_POST['pass'];
+    
+    // Вход для администратора
+    if ($l == 'Admin26' && $p == 'Demo20') {
+        $_SESSION['user'] = ['id' => 0, 'login' => 'Admin26', 'fio' => 'Администратор'];
+        header('Location: admin.php');
+        exit();
+    }
+    
+    $res = mysqli_query($db, "SELECT * FROM users WHERE login='$l' AND password='$p'");
+    $user = mysqli_fetch_assoc($res);
+    if ($user) {
+        $_SESSION['user'] = $user;
+        header('Location: profile.php');
+        exit();
+    } else { 
+        echo "<script>alert('Неверный логин или пароль');</script>"; 
+    }
+}
+?>
